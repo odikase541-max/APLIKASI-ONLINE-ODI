@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ODI Toko Online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <section id="loginPage" class="login-page">
+    <div class="login-card print-area" id="loginCard">
+      <div class="logo-badge">ODI</div>
+      <h1>ODI Toko Online</h1>
+      <p class="muted">Masuk untuk mengelola toko</p>
+      <form id="loginForm" autocomplete="off">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="Masukkan username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Masukkan password" required>
+        <p id="loginError" class="error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+      </form>
+      <button class="btn-print" data-print="loginCard">🖨 Cetak</button>
+    </div>
+  </section>
+
+  <!-- ================= APLIKASI ================= -->
+  <div id="appPage" class="app hidden">
+
+    <!-- Sidebar menu -->
+    <aside class="sidebar print-area" id="sidebar">
+      <div class="brand"><span class="logo-badge small">ODI</span><strong>ODI Toko Online</strong></div>
+      <nav class="nav" id="nav">
+        <button data-page="dashboard" class="active">📊 Dashboard</button>
+        <button data-page="toko">🛍 Toko</button>
+        <button data-page="produk">📦 Tabel Produk</button>
+        <button data-page="masuk">⬇ Transaksi Masuk</button>
+        <button data-page="keluar">⬆ Transaksi Keluar</button>
+        <button data-page="laporan">📑 Laporan</button>
+      </nav>
+      <div class="side-foot">
+        <button class="btn-print" data-print="sidebar">🖨 Cetak menu</button>
+        <button class="btn btn-light" id="logoutBtn">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="topbar print-area" id="topbar">
+        <button class="btn btn-light menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button>
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="top-actions">
+          <button class="btn btn-light" id="openCart">🛒 Keranjang <span id="cartCount" class="pill">0</span></button>
+          <button class="btn-print" data-print="topbar">🖨 Cetak</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- ===== DASHBOARD ===== -->
+        <section class="page" id="page-dashboard">
+          <div class="print-area block" id="dashStats">
+            <div class="section-head"><h3>Ringkasan Toko</h3><button class="btn-print" data-print="dashStats">🖨 Cetak</button></div>
+            <div class="stats" id="statGrid"></div>
+          </div>
+          <div class="two-col">
+            <div class="print-area block" id="chartStok">
+              <div class="section-head"><h3>Stok per Produk</h3><button class="btn-print" data-print="chartStok">🖨 Cetak</button></div>
+              <div id="stokBars"></div>
+            </div>
+            <div class="print-area block" id="chartJual">
+              <div class="section-head"><h3>Produk Terlaris (unit)</h3><button class="btn-print" data-print="chartJual">🖨 Cetak</button></div>
+              <div id="jualBars"></div>
+            </div>
+          </div>
+          <div class="print-area block" id="dashRecent">
+            <div class="section-head"><h3>Transaksi Terbaru</h3><button class="btn-print" data-print="dashRecent">🖨 Cetak</button></div>
+            <div class="table-wrap" id="recentTable"></div>
+          </div>
+        </section>
+
+        <!-- ===== TOKO ===== -->
+        <section class="page hidden" id="page-toko">
+          <div class="toolbar print-area" id="toolbar">
+            <input id="searchInput" type="search" placeholder="Cari produk…">
+            <select id="categoryFilter" aria-label="Kategori"></select>
+            <button class="btn-print" data-print="toolbar">🖨 Cetak</button>
+          </div>
+          <div class="print-area block" id="catalog">
+            <div class="section-head"><h3>Katalog Produk</h3><button class="btn-print" data-print="catalog">🖨 Cetak katalog</button></div>
+            <div id="productGrid" class="grid"></div>
+            <p id="emptyMsg" class="muted hidden">Produk tidak ditemukan. Coba kata kunci lain.</p>
+          </div>
+        </section>
+
+        <!-- ===== TABEL PRODUK ===== -->
+        <section class="page hidden" id="page-produk">
+          <div class="print-area block" id="produkBlock">
+            <div class="section-head">
+              <h3>Tabel Produk</h3>
+              <div class="row-gap">
+                <input id="produkSearch" type="search" placeholder="Cari produk…">
+                <button class="btn btn-primary" id="addProduk">+ Tambah produk</button>
+                <button class="btn-print" data-print="produkBlock">🖨 Cetak tabel</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="produkTable"></div>
+          </div>
+        </section>
+
+        <!-- ===== TRANSAKSI MASUK ===== -->
+        <section class="page hidden" id="page-masuk">
+          <div class="print-area block" id="formMasukBlock">
+            <div class="section-head"><h3>Catat Barang Masuk</h3><button class="btn-print" data-print="formMasukBlock">🖨 Cetak</button></div>
+            <form class="trx-form" id="formMasuk" data-tipe="masuk">
+              <label>Produk<select name="produk" required></select></label>
+              <label>Jumlah<input name="qty" type="number" min="1" value="1" required></label>
+              <label>Harga beli / unit (Rp)<input name="harga" type="number" min="0" required></label>
+              <label>Keterangan<input name="ket" type="text" placeholder="Contoh: Supplier A"></label>
+              <button class="btn btn-primary" type="submit">Simpan barang masuk</button>
+            </form>
+          </div>
+          <div class="print-area block" id="tblMasukBlock">
+            <div class="section-head"><h3>Riwayat Transaksi Masuk</h3><button class="btn-print" data-print="tblMasukBlock">🖨 Cetak tabel</button></div>
+            <div class="table-wrap" id="tblMasuk"></div>
+          </div>
+        </section>
+
+        <!-- ===== TRANSAKSI KELUAR ===== -->
+        <section class="page hidden" id="page-keluar">
+          <div class="print-area block" id="formKeluarBlock">
+            <div class="section-head"><h3>Catat Penjualan</h3><button class="btn-print" data-print="formKeluarBlock">🖨 Cetak</button></div>
+            <form class="trx-form" id="formKeluar" data-tipe="keluar">
+              <label>Produk<select name="produk" required></select></label>
+              <label>Jumlah<input name="qty" type="number" min="1" value="1" required></label>
+              <label>Harga jual / unit (Rp)<input name="harga" type="number" min="0" required></label>
+              <label>Keterangan<input name="ket" type="text" placeholder="Contoh: Nama pembeli"></label>
+              <button class="btn btn-primary" type="submit">Simpan penjualan</button>
+            </form>
+          </div>
+          <div class="print-area block" id="tblKeluarBlock">
+            <div class="section-head"><h3>Riwayat Transaksi Keluar</h3><button class="btn-print" data-print="tblKeluarBlock">🖨 Cetak tabel</button></div>
+            <div class="table-wrap" id="tblKeluar"></div>
+          </div>
+        </section>
+
+        <!-- ===== LAPORAN ===== -->
+        <section class="page hidden" id="page-laporan">
+          <div class="print-area block" id="laporanSummary">
+            <div class="section-head"><h3>Ringkasan Keuangan</h3><button class="btn-print" data-print="laporanSummary">🖨 Cetak</button></div>
+            <div class="stats" id="laporanStats"></div>
+          </div>
+          <div class="print-area block" id="laporanBlock">
+            <div class="section-head">
+              <h3>Semua Transaksi</h3>
+              <div class="row-gap">
+                <select id="laporanFilter" aria-label="Filter jenis">
+                  <option value="">Semua jenis</option>
+                  <option value="masuk">Masuk</option>
+                  <option value="keluar">Keluar</option>
+                </select>
+                <button class="btn btn-light" id="exportCsv">⬇ Unduh CSV</button>
+                <button class="btn-print" data-print="laporanBlock">🖨 Cetak laporan</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="laporanTable"></div>
+          </div>
+          <div class="block danger-zone" id="resetBlock">
+            <div class="section-head"><h3>Pengaturan data</h3></div>
+            <p class="muted">Mengembalikan produk, stok, dan transaksi ke data awal. Tindakan ini tidak bisa dibatalkan.</p>
+            <button class="btn btn-danger" id="resetData">Reset data</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== KERANJANG ===== -->
+  <aside id="cartPanel" class="cart-panel hidden" aria-label="Keranjang belanja">
+    <div class="cart-inner print-area" id="cartArea">
+      <div class="section-head"><h3>Keranjang</h3><button class="btn btn-light" id="closeCart" aria-label="Tutup">✕</button></div>
+      <div id="cartItems"></div>
+      <div class="cart-total"><span>Total</span><strong id="cartTotal">Rp 0</strong></div>
+      <div class="cart-actions">
+        <button class="btn btn-primary" id="checkoutBtn">Bayar &amp; buat struk</button>
+        <button class="btn-print" data-print="cartArea">🖨 Cetak</button>
+        <button class="btn btn-light" id="clearCart">Kosongkan</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MODAL: tambah/edit produk ===== -->
+  <div id="produkModal" class="modal hidden">
+    <form class="modal-card print-area" id="produkForm">
+      <h3 id="produkFormTitle">Tambah produk</h3>
+      <input type="hidden" name="pid">
+      <label>Nama produk<input name="nama" type="text" required></label>
+      <label>Kategori<input name="kategori" type="text" required list="kategoriList"></label>
+      <datalist id="kategoriList"></datalist>
+      <label>Harga jual (Rp)<input name="harga" type="number" min="0" required></label>
+      <label>Stok<input name="stok" type="number" min="0" required></label>
+      <div class="cart-actions">
+        <button class="btn btn-primary" type="submit">Simpan</button>
+        <button class="btn btn-light" type="button" id="cancelProduk">Batal</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== MODAL: lembar cetak (struk / detail) ===== -->
+  <div id="sheetModal" class="modal hidden">
+    <div class="modal-card">
+      <div id="sheetContent" class="print-area sheet"></div>
+      <div class="cart-actions" style="margin-top:14px">
+        <button class="btn-print" data-print="sheetContent">🖨 Cetak</button>
+        <button class="btn btn-light" id="closeSheet">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
