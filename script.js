@@ -1,7 +1,7 @@
 /* ODI Toko Online — script.js */
 
 // ====== Akun login ======
-const AKUN = { username: "ODI KASE", password: "13102006" };
+const AKUN = { username: "ODI KASE", password: "248111056" };
 const KEY = "odiTokoData_v2";
 const STOK_MENIPIS = 10;
 
